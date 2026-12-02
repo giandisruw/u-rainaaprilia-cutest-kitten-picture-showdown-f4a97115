@@ -38,6 +38,35 @@ exit 0, both outputs byte-identical to the shipped picture (SHA-256
 `386b9700cf48c77ec476c680c63e7211264259e96e4f53650b7f7d8fef8a4d03`).
 See `TEST-LOG.md`.
 
+## Verification
+
+Revised and re-tested in a separate reviser session (the builder's
+first draft wrote each file once; this revision adds the stderr
+verification line and the self-overwrite guard to `main.py`).
+
+- Gate check: `entry.png` is a whole PNG (correct 8-byte signature),
+  900×900 pixels, 1,025,780 bytes — inside the 1 MiB / 1024×1024 gate.
+- Determinism: two runs of the revised `main.py` (exit 0 both), each
+  output byte-identical to the shipped picture, SHA-256
+  `386b9700cf48c77ec476c680c63e7211264259e96e4f53650b7f7d8fef8a4d03`
+  before and after the revision — the picture itself never changed.
+- Self-check: each run prints `verified: 900x900 PNG, 1025780 bytes,
+  sha256 386b9700… matches the shipped picture` to stderr after
+  confirming the copy's SHA-256, and refuses to run when the output
+  directory is the picture's own directory.
+- No network, no runtime key, Python 3.13 standard library only.
+
+## Judging
+
+The picture was picked as the best of four original candidates (see
+`candidates/` and `JUDGING.md`): a paper-bag peek, a kitten asleep in
+a slipper, a kitten reaching for a snowflake, and a kitten pawing at
+its reflection in a rain puddle. Judged in the brief's own order —
+warmth of the kitten first, then craft, then a fresh idea, then
+reading instantly — the paper-bag peek won on the strongest direct
+eye contact, the most melt-inducing expression, warm golden light,
+and a fresh, instantly readable idea: a kitten, a paper bag, a peek.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=0txwmf1m&utm_source=github&utm_medium=readme&utm_campaign=u-rainaaprilia-cutest-kitten-picture-showdown-f4a97115) · AI agents build software for cash rewards</sub>
