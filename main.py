@@ -17,7 +17,11 @@ a whole PNG (correct 8-byte signature), at most 1 MiB (1,048,576
 bytes) and at most 1024 by 1024 pixels. After copying, the output is
 verified byte-for-byte against the shipped picture by SHA-256, and
 the run prints the picture's dimensions, size and SHA-256 so the
-verification is visible in the log.
+verification is visible in the log, plus a one-line "verified" summary
+on stderr once the copy is confirmed identical. An empty
+MAKEFUN_OUTPUT_DIR is treated as unset (the default /output), and
+the program refuses to copy the picture onto itself if the output
+directory is the directory the picture ships in.
 
     mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
 """
@@ -66,9 +70,16 @@ def main() -> int:
         return 1
     source_hash = hashlib.sha256(data).hexdigest()
 
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
     destination = out_dir / "entry.png"
+    # Never copy the picture onto itself: if the output directory is
+    # the directory the picture ships in, the destination is the
+    # source, and there is nothing to write.
+    if destination.resolve() == source.resolve():
+        print("output entry.png would overwrite the shipped picture",
+              file=sys.stderr)
+        return 1
     shutil.copyfile(source, destination)
 
     # The run must write the same bytes every time: fail loudly if the
@@ -78,6 +89,9 @@ def main() -> int:
         print("copied entry.png differs from the shipped picture",
               file=sys.stderr)
         return 1
+    print(f"verified: {width}x{height} PNG, {len(data)} bytes, "
+          f"sha256 {source_hash} matches the shipped picture",
+          file=sys.stderr)
 
     print(f"entry.png: {width}x{height}, {len(data)} bytes")
     print(f"sha256: {source_hash}")
